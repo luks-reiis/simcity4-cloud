@@ -1,0 +1,19 @@
+services:
+  steam:
+    image: lscr.io/linuxserver/steam:latest
+    container_name: sc4-steam
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/Sao_Paulo}
+      - CUSTOM_USER=${CUSTOM_USER}
+      - PASSWORD=${PASSWORD}
+    volumes:
+      - /mnt/disks/sc4-data/home:/config
+    ports:
+      - "3001:3001"
+    shm_size: "2gb"
+    restart: unless-stopped
