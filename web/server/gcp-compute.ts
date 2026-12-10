@@ -55,6 +55,15 @@ export async function startVm(): Promise<VmInfo> {
   return waitForStatus('RUNNING')
 }
 
+// Não espera RUNNING: o front acompanha o status por polling (a VM leva minutos).
+export async function requestStartVm(): Promise<VmInfo> {
+  const current = await getVm()
+  if (current.status === 'RUNNING' || current.status === 'STAGING') return current
+
+  await instances.start(instanceRef)
+  return getVm()
+}
+
 // Idempotente: se a VM já estiver desligada, apenas retorna o estado atual.
 export async function stopVm(): Promise<VmInfo> {
   const current = await getVm()

@@ -1,0 +1,82 @@
+.dashboard {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.vm-card {
+  padding: 20px;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: #1c1d22;
+}
+
+.vm-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.muted {
+  color: #888;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: #444;
+}
+
+.badge-RUNNING {
+  background: #1f7a3d;
+}
+
+.badge-TERMINATED {
+  background: #555;
+}
+
+.badge-STAGING,
+.badge-PROVISIONING,
+.badge-STOPPING {
+  background: #9a6b00;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.actions button {
+  flex: 1;
+}
+
+.progress {
+  color: #e0b84a;
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td {
+  padding: 6px 0;
+  border-bottom: 1px solid #2c2d33;
+}
+
+td:last-child {
+  text-align: right;
+}
+
+tr.total td {
+  font-weight: 700;
+  border-bottom: none;
+}
