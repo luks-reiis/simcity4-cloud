@@ -11,4 +11,9 @@ export const config = {
   vmName: required('GCP_VM_NAME'),
   firewallRule: required('GCP_FIREWALL_RULE'),
   allowedEmail: required('ALLOWED_EMAIL'),
+  streamPort: Number(process.env.STREAM_PORT ?? 3001),
+  // Só para teste local: IP público IPv4 usado quando a API vê loopback (port forward).
+  devPublicIp: process.env.DEV_PUBLIC_IP ?? '',
+  costVmHourlyBrl: Number(required('COST_VM_HOURLY_BRL')),
+  costDiskMonthlyBrl: Number(required('COST_DISK_MONTHLY_BRL')),
 }
