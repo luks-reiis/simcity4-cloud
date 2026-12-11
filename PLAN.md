@@ -73,6 +73,6 @@ simcity-cloud/
   - Validar troca `CPU -> GPU -> CPU` pelo painel web confirmando preservação total dos saves em `/mnt/disks/sc4-data`.
 
 ## Fase 5: Deploy Automatizado no Cloud Run
-- [ ] Criar `Dockerfile` multi-stage enxuto para o app web.
-- [ ] Configurar Service Account dedicada para o Cloud Run com permissões mínimas (`roles/compute.instanceAdmin.v1`, `roles/compute.securityAdmin` e `roles/datastore.user`).
-- [ ] Deploy via `gcloud run deploy simcity-cloud --source ./web --region southamerica-east1`.
+- [x] Criar `Dockerfile` multi-stage enxuto para o app web.
+- [x] Configurar Service Account dedicada para o Cloud Run com permissões mínimas (`roles/compute.instanceAdmin.v1`, `roles/compute.securityAdmin` e `roles/datastore.user`).
+- [x] Deploy via `infra/cloud-run-deploy.sh` (Cloud Build + `gcloud run deploy simcity-cloud --region southamerica-east1`).

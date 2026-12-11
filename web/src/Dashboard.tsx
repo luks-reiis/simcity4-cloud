@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
-import { apiFetch, fetchAll, type Summary, type VmStatus } from './api'
+import { apiFetch, fetchAll, fetchPublicIpv4, type Summary, type VmStatus } from './api'
 import './Dashboard.css'
 
 const POLL_MS = 3000
@@ -47,7 +47,8 @@ export default function Dashboard({ user }: { user: User }) {
     setError(null)
     try {
       setBusy('Liberando o firewall e ligando a VM...')
-      await apiFetch<VmStatus>(user, '/api/vm/start', 'POST')
+      const clientIpv4 = await fetchPublicIpv4().catch(() => null)
+      await apiFetch<VmStatus>(user, '/api/vm/start', 'POST', clientIpv4 ? { clientIpv4 } : undefined)
 
       const deadline = Date.now() + TIMEOUT_MS
       let status = await refresh()

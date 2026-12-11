@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs'
 import https from 'node:https'
+import path from 'node:path'
 import express from 'express'
 import { requireAllowedUser } from './auth.ts'
 import { config } from './config.ts'
@@ -7,8 +9,9 @@ import { closeOpenSession, monthlySummary, openSession } from './sessions.ts'
 
 const app = express()
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/
-// Cloud Run fica atrás de proxy: o IP do cliente vem em X-Forwarded-For.
-app.set('trust proxy', true)
+// Cloud Run fica atrás de um único proxy do Google: confiar só nele impede forjar X-Forwarded-For.
+app.set('trust proxy', 1)
+app.use(express.json({ limit: '1kb' }))
 app.use('/api', requireAllowedUser)
 
 // O Selkies usa HTTPS com certificado autoassinado: qualquer resposta HTTP (ex.: 401 do basic auth) indica que o serviço subiu.
@@ -34,10 +37,14 @@ app.get('/api/vm/status', async (_req, res) => {
   res.json({ ...vm, streamUrl, streamReady })
 })
 
-// Em dev local a requisição chega via loopback (port forward); usamos DEV_PUBLIC_IP.
+// Ordem: IPv4 visto pelo Cloud Run; IPv4 informado pelo navegador (quando a conexão é IPv6);
+// DEV_PUBLIC_IP (dev local, onde a requisição chega via loopback).
+// O firewall só aceita IPv4, pois a VM não tem IPv6.
 function resolveClientIpv4(req: express.Request): string | null {
   const ip = req.ip?.replace(/^::ffff:/, '') ?? ''
   if (IPV4.test(ip) && !ip.startsWith('127.')) return ip
+  const reported = typeof req.body?.clientIpv4 === 'string' ? req.body.clientIpv4 : ''
+  if (IPV4.test(reported)) return reported
   return IPV4.test(config.devPublicIp) ? config.devPublicIp : null
 }
 
@@ -62,6 +69,15 @@ app.post('/api/vm/stop', async (_req, res) => {
 app.get('/api/summary', async (_req, res) => {
   res.json(await monthlySummary())
 })
+
+// Em produção (imagem Docker) a API também serve o front compilado.
+const distDir = path.resolve(import.meta.dirname, '../dist')
+if (existsSync(distDir)) {
+  app.use(express.static(distDir))
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'))
+  })
+}
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err)
