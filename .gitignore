@@ -2,3 +2,7 @@
 .env
 .env.*
 !.env.example
+
+# Documentos com IDs reais do projeto GCP (repositório público)
+RUNBOOK.md
+RECURSOS.md
