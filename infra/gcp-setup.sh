@@ -19,6 +19,15 @@ SOURCE_RANGES="${SOURCE_RANGES:-0.0.0.0/0}"
 gc() { gcloud --project="$PROJECT_ID" "$@"; }
 exists() { gc "$@" >/dev/null 2>&1; }
 
+echo "==> Firestore (banco (default), modo Native, ${REGION})"
+gc services enable firestore.googleapis.com
+if exists firestore databases describe --database='(default)'; then
+  echo "    já existe, reutilizando"
+else
+  gc firestore databases create --database='(default)' \
+    --location="$REGION" --type=firestore-native
+fi
+
 echo "==> Disco persistente ${DISK_NAME} (${DISK_TYPE}, ${DISK_SIZE})"
 if exists compute disks describe "$DISK_NAME" --zone="$ZONE"; then
   echo "    já existe, reutilizando"
